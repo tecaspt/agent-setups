@@ -51,7 +51,7 @@ Verified as available, never exercised:
 
 | Key | Hypothesis worth testing |
 |---|---|
-| `isolation: worktree` | Replaces manual "you own only file X" discipline for concurrent writers — at real disk/setup cost. Measure whether it beats file-ownership rules. |
+| `isolation: worktree` | Might replace manual "you own only file X" discipline — but it branches from the **default branch**, so workers can't see uncommitted work (breaking contract-first fan-out unless you commit first) and races become manual merges. Measure whether it ever beats ownership rules. |
 | `memory` | Cross-session learning: could a worker accumulate project conventions instead of re-reading them every brief? Risk: stale memory silently overriding current instructions. |
 | `tools` / `disallowedTools` | Denying Write to reasoning/verifier agents makes "advisory only" structural rather than a polite request. |
 | `skills` | Preloading a project's conventions skill into every worker instead of pasting them into each brief. |

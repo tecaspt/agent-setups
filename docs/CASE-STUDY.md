@@ -21,8 +21,9 @@ Details are anonymized; what matters here is the process and the numbers.
 
 ## Token ledger
 
-Harness-reported usage per subagent. **None of this entered the orchestrator's context** —
-each agent returned a short report instead.
+Harness-reported usage per subagent. **Essentially none of this volume entered the
+orchestrator's context** — each agent's exploration, tool output and generated code stayed
+in its own window, and only a short report came back.
 
 | # | Delegated unit | Model | Tokens |
 |---|---|---|---|
@@ -39,10 +40,15 @@ each agent returned a short report instead.
 | 10 | Config schema verification (later session) | — | 35,857 |
 | | **Total** | | **~1.28M** |
 
-**The ratio that matters:** ~1.25M tokens of delegated work came back as roughly 4k
-tokens of reports — about **300:1 compression** on everything that was delegated. That is
-why a build of this size finished coherently in one session instead of drowning in its
-own context.
+**The ratio that matters:** ~1.25M tokens of delegated build work came back as an
+estimated ~4k tokens of reports — on the order of **300:1 compression**. That is why a
+build of this size finished coherently in one session instead of drowning in its own
+context.
+
+*Caveat, stated plainly:* the numerator is reconstructed from harness notifications after
+the fact, and the denominator is an estimate — report sizes were never logged. Treat the
+order of magnitude as real and the precise ratio as indicative. Proper instrumentation is
+[`ROADMAP.md`](ROADMAP.md) §3, and until it exists this number is evidence, not proof.
 
 **Read honestly:** total spend was *higher* than a solo agent doing the same work. What
 delegation bought was (a) an orchestrator that never lost the plot, (b) ~1.2M of those
@@ -68,7 +74,8 @@ that could be specified completely in a brief went out.
 vocabulary as literal lists, and a worked data-schema example was written *before* five
 workers launched in parallel. When all five landed, the first full integration run
 reported zero cross-module errors; two cosmetic naming mismatches were fixed in minutes.
-Five independently-written modules linking on the first try is entirely down to that document.
+Five independently-written modules integrating that cleanly is largely attributable to that
+document — though with n=1 and no control, "attributable" is judgement, not measurement.
 
 **Workers auditing the orchestrator.** Two of the build's most useful findings came from
 subagents checking their brief against the real code rather than following it blindly:

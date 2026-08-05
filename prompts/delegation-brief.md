@@ -60,7 +60,7 @@ anyone, and point every worker at it. It should pin down:
 - naming conventions, file layout, and which file each worker owns
 - the verification command everyone must pass
 
-Two hours of contract writing bought a clean five-way parallel build in the pilot. Skipping
+Writing the contract up front bought a clean five-way parallel build in the pilot. Skipping
 it is the single most reliable way to turn parallelism into rework.
 
 ## Worked example (abridged)

@@ -11,7 +11,7 @@ Agent files are Markdown with YAML frontmatter, placed in `.claude/agents/` (pro
 ---
 name: fast-worker
 description: Use for mechanical tasks, boilerplate, tests, formatting, simple edits.
-model: claude-sonnet-5
+model: sonnet
 effort: medium
 color: green
 ---
@@ -28,26 +28,50 @@ color: green
 | `model` | no | `claude-opus-5`-style full id, an alias (`opus`/`sonnet`/`haiku`/`fable`), or `inherit`. Default `inherit`. |
 | `effort` | no | `low` \| `medium` \| `high` \| `xhigh` \| `max`. Overrides session effort. Available levels depend on the model. Default: inherit session. |
 | `tools` | no | Allowlist of tools. Inherits all available subagent tools if omitted. |
-| `disallowedTools` | no | Denylist. Applied first if both are set. |
+| `disallowedTools` | no | Denylist — **removed from** the inherited or `tools`-specified list, so it wins over `tools`. |
 | `maxTurns` | no | Cap on agentic turns before the subagent stops. |
 | `skills` | no | Skills preloaded into its context at startup. |
 | `memory` | no | Persistent memory scope: `user` \| `project` \| `local`. Enables cross-session learning. |
-| `background` | no | `true` to always run in background. Unset = Claude chooses. |
-| `isolation` | no | `worktree` runs it in its own git worktree (auto-cleaned if unchanged). |
+| `background` | no | `true` to always run in background. Since v2.1.198 background **is** the default — which also gives the subagent a narrower built-in tool set, so don't assume foreground tool access. |
+| `isolation` | no | `worktree` runs it in its own git worktree (auto-cleaned if unchanged). **Read the caveats below before using it.** |
 | `color` | no | Display colour: red, blue, green, yellow, purple, orange, pink, cyan. |
 | `mcpServers` | no | MCP servers by name or inline. |
 | `hooks` | no | Lifecycle hooks scoped to this subagent. |
 | `permissionMode` | no | How permission prompts are handled. **We deliberately leave this unset** so subagents inherit the session's normal prompting; see the official docs before changing it. |
 | `initialPrompt` | no | Auto-submitted first turn when the agent runs as a main session (`--agent`). |
 
-## Model pinning
+## Model selection
 
-`model: opus` always resolves to the **newest** Opus. `model: claude-opus-5` pins that
-generation. This repo pins full ids so behaviour doesn't shift under you when a new model
-ships — at the cost of needing a deliberate bump later.
+`model: opus` resolves to the newest Opus **your provider offers** — on the Anthropic API
+that is Opus 5, but some providers (e.g. Bedrock/Foundry) can lag a generation. A full id
+such as `claude-opus-5` pins the generation explicitly.
 
-Precedence at call time: an explicit per-call model override beats the file. Agents that
-inherit the parent's conversation context always run on the parent's model regardless.
+This repo uses **aliases** (`opus` / `sonnet`) so setups track the newest models
+automatically. Switch to full ids if you need reproducible behaviour across a model
+release, or if your provider's alias resolves to something older than you want.
+
+**Resolution order — highest wins:**
+
+1. `CLAUDE_CODE_SUBAGENT_MODEL` environment variable (overrides everything below)
+2. Per-invocation `model` parameter
+3. The agent file's `model:` frontmatter
+4. The main conversation's model
+
+An organisation-level `availableModels` allowlist can also substitute a different model
+silently. Agents that inherit the parent's conversation context always run on the parent's
+model regardless of the above.
+
+## `isolation: worktree` — caveats
+
+It gives a worker its own git worktree, but it is **not** a drop-in fix for concurrent
+writers:
+
+- The worktree is branched from your **default branch, not the parent session's `HEAD`** —
+  so the worker **cannot see your uncommitted work**, including a contract file you just
+  wrote. That silently breaks contract-first fan-out unless you commit first.
+- It converts a write race into a **merge you still have to resolve manually**.
+
+For most fan-outs, plain file-ownership rules in the brief are simpler and safer.
 
 ## Loading and precedence
 
@@ -77,4 +101,6 @@ Resolution order, highest wins:
   This is why `description` should read like a routing rule.
 - **Explicit** — name it: *"have deep-reasoner analyze X"*, *"fast-worker: do Y"*.
 - **Parallel** — request several in a single message so they run concurrently.
-- **Verify registration** — `/agents`.
+- **Verify registration** — on current versions `/agents` prints a management reminder
+  rather than listing your subagents, so confirm by actually delegating a trivial task and
+  checking the transcript shows the subagent running.

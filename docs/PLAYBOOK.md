@@ -18,8 +18,12 @@ the other's, the contract is incomplete.
 ## 2. One owner per file
 
 Never give two concurrent workers write access to the same path. If a shared file must
-change, either serialize the work or make the change yourself. (`isolation: worktree`
-gives a worker its own git worktree if you truly need concurrent writers.)
+change, either serialize the work or make the change yourself.
+
+`isolation: worktree` looks like the structural fix but isn't a drop-in one: the worktree
+branches from your **default branch**, so the worker can't see uncommitted work — including
+the contract you just wrote — and a write race becomes a manual merge. Plain ownership
+rules in the brief are usually simpler.
 
 ## 3. Verify with machines, not reports
 
@@ -45,8 +49,10 @@ Not to task size. A one-line change to a shared invariant deserves more reasonin
 600-line file of boilerplate. Defaults: `deep-reasoner` at `xhigh`, `fast-worker` at
 `medium`, override per call (`low` for renames/formatting, `high` for tricky invariants).
 
-Under-powering a worker is a false economy: it returns something plausible-but-wrong, and
-the correction round-trip costs more than the effort you saved.
+The suspected failure mode of under-powering a worker is plausible-but-wrong output whose
+correction round-trip costs more than the effort saved. Flagging honestly: the pilot only
+ever ran `medium`, so this is a hypothesis we kept, not a measured result. See
+[`ROADMAP.md`](ROADMAP.md) §3.
 
 ## 6. Reason once, execute many
 
