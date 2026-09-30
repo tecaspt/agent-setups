@@ -29,9 +29,8 @@ new sessions, so re-set it each time (or set `xhigh`, which does persist via set
 The subagents' models come from their own files and are **independent** of this choice —
 setting the orchestrator to Sonnet does not make `deep-reasoner` cheaper.
 
-> The orchestration template says *"You (Fable) are the orchestrator."* If you orchestrate
-> with a different model, edit that line in `templates/CLAUDE.md` (and in the kickoff
-> prompt, if you use the self-contained one).
+The orchestration template is model-agnostic; changing the parent model does not require
+editing `templates/CLAUDE.md`.
 
 ## Step 2 — Remote control **[manual, optional]**
 
