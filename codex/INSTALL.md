@@ -2,7 +2,7 @@
 
 > **Scope:** this repository only
 > **Use case:** software development, debugging, deployment preparation, and cautious server administration
-> **Last verified:** 30 September 2026 against the official OpenAI Codex documentation
+> **Last verified:** 1 October 2026 against the official OpenAI Codex documentation
 >
 > **Distribution boundary:** this maintained installer is read from the
 > `agent-setups` source checkout while Codex runs in the destination project.
