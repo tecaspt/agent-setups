@@ -182,5 +182,5 @@ behavior was re-checked on **30 September 2026**. Use Claude Code 2.1.284+ if yo
 both aliases to resolve to Opus 5.5 / Sonnet 5.5 on the direct Anthropic API.
 
 The Codex installer was re-verified against the official OpenAI Codex documentation on
-**30 September 2026**. Re-verify either setup when its CLI or configuration surface
+**1 October 2026**. Re-verify either setup when its CLI or configuration surface
 changes.
