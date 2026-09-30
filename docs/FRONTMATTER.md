@@ -25,7 +25,7 @@ color: green
 |---|---|---|
 | `name` | **yes** | Unique lowercase id (hyphens ok, no colons). Also the `agent_type` in hooks. |
 | `description` | **yes** | When to delegate here. Drives automatic delegation — write it for the router, not for humans. |
-| `model` | no | `claude-opus-5`-style full id, an alias (`opus`/`sonnet`/`haiku`/`fable`), or `inherit`. Default `inherit`. |
+| `model` | no | `claude-opus-5-5`-style full id, an alias (`opus`/`sonnet`/`haiku`/`fable`), or `inherit`. Default `inherit`. |
 | `effort` | no | `low` \| `medium` \| `high` \| `xhigh` \| `max`. Overrides session effort. Available levels depend on the model. Default: inherit session. |
 | `tools` | no | Allowlist of tools. Inherits all available subagent tools if omitted. |
 | `disallowedTools` | no | Denylist — **removed from** the inherited or `tools`-specified list, so it wins over `tools`. |
@@ -43,8 +43,9 @@ color: green
 ## Model selection
 
 `model: opus` resolves to the newest Opus **your provider offers** — on the Anthropic API
-that is Opus 5, but some providers (e.g. Bedrock/Foundry) can lag a generation. A full id
-such as `claude-opus-5` pins the generation explicitly.
+that is Opus 5.5; `sonnet` resolves to Sonnet 5.5. Some providers can lag a generation.
+A full id such as `claude-opus-5-5` pins the generation explicitly. Opus 5.5 requires
+Claude Code 2.1.280+ and Sonnet 5.5 requires 2.1.284+.
 
 This repo uses **aliases** (`opus` / `sonnet`) so setups track the newest models
 automatically. Switch to full ids if you need reproducible behaviour across a model
