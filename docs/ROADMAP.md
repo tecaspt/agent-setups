@@ -45,15 +45,15 @@ second pass, split by effort level. That is the number that should drive effort 
 read) is still bespoke. Extract a fill-in template: module table, shared-vocabulary lists,
 data schema with worked example, ownership matrix, verification command.
 
-## 5. Explore the unused schema keys
+## 5. Explore more schema keys
 
-Verified as available, never exercised:
+Verified as available; most remain unexercised:
 
 | Key | Hypothesis worth testing |
 |---|---|
 | `isolation: worktree` | Might replace manual "you own only file X" discipline — but it branches from the **default branch**, so workers can't see uncommitted work (breaking contract-first fan-out unless you commit first) and races become manual merges. Measure whether it ever beats ownership rules. |
 | `memory` | Cross-session learning: could a worker accumulate project conventions instead of re-reading them every brief? Risk: stale memory silently overriding current instructions. |
-| `tools` / `disallowedTools` | Denying Write to reasoning/verifier agents makes "advisory only" structural rather than a polite request. |
+| `tools` / `disallowedTools` | `deep-reasoner` now denies file-write tools. Next experiment: whether a tighter allowlist improves safety without hurting debugging evidence-gathering. |
 | `skills` | Preloading a project's conventions skill into every worker instead of pasting them into each brief. |
 | `maxTurns` | Cheap runaway protection on mechanical work. |
 
