@@ -108,7 +108,7 @@ Three distinct wins, worth separating because they are often conflated:
 | Agent | Model | Effort | Use for |
 |-------|-------|--------|---------|
 | *Orchestrator* (main session) | your choice — see [`SETUP.md`](SETUP.md) | `max` or `xhigh` | Planning, decomposition, integration, synthesis |
-| [`deep-reasoner`](agents/deep-reasoner.md) | `opus` | `xhigh` | Architecture, hard debugging, algorithm/design decisions |
+| [`deep-reasoner`](agents/deep-reasoner.md) | `opus` | `xhigh` | Architecture, hard debugging, algorithm/design decisions; read-only advisory role |
 | [`fast-worker`](agents/fast-worker.md) | `sonnet` | `medium` | Boilerplate, tests, formatting, well-specified edits; run many in parallel |
 | *Codex* (optional, external) | — | — | Second opinion on high-stakes calls, from a different engine |
 
@@ -118,6 +118,10 @@ Claude Code resolves them to **Opus 5.5** and **Sonnet 5.5**. Other providers ca
 behind, so check your provider mapping if you are not using Anthropic directly. Opus 5.5
 requires Claude Code 2.1.280+ and Sonnet 5.5 requires 2.1.284+. Pin a full id
 (`claude-opus-5-5`) only if you need that specific generation.
+
+**Why deep-reasoner is structurally read-only.** It runs in `plan` mode and denies the
+built-in file-write tools. That makes the advisory boundary stronger than prompt wording
+alone while still leaving inspection and evidence-gathering available.
 
 **Why `medium` for fast-worker.** In the pilot, workers at `medium` produced 500–1,800 line
 modules and repeatedly self-corrected — one caught a real bug in the orchestrator's own
