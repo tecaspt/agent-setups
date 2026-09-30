@@ -153,11 +153,10 @@ interrupt_message = true
   - `gpt-6-astra`
   - `gpt-6.1-sol`
   - `gpt-6-luna`
-- In current Codex `config.toml`, `model_reasoning_effort` accepts `minimal`,
-  `low`, `medium`, `high`, or `xhigh` (with model support varying by level).
-- The GPT-6 API also exposes `max` reasoning for supported models, but current Codex
-  project configuration does not list `max` as a valid `model_reasoning_effort` value.
-  Do not encode `max` or ChatGPT's `ultra` intelligence mode in these TOML files.
+- Current Codex configuration advertises reasoning levels including `low`, `medium`,
+  `high`, `xhigh`, `max`, and `ultra`; availability depends on the selected model
+  and client. This workflow keeps `medium`, `high`, and `xhigh` as its baseline
+  defaults and treats `max` / `ultra` as explicit escalation choices.
 - Do not set `sandbox_mode = "danger-full-access"`.
 - Do not set `approval_policy = "never"` for this workflow.
 - Do not enable project-local network access merely because the project is deployed to a server. Network access should remain an explicit approved escalation.
@@ -380,14 +379,16 @@ decisions, live infrastructure, or production-facing operational changes.
 1. Inspect the request and classify its ambiguity and risk.
 2. Gather only enough initial context to delegate correctly.
 3. Provide a concise plan before material implementation.
-4. Delegate bounded tasks with explicit inputs, constraints, and expected output.
-5. Run agents in parallel only when their questions are genuinely independent.
-6. Synthesize results in the parent session; never follow a subagent blindly.
-7. Resolve contradictions using repository evidence, tests, documentation, and
+4. Keep short or tightly dependent steps in the parent; delegate only when context
+   isolation, parallelism, or specialist judgment repays the handoff overhead.
+5. Delegate bounded tasks with explicit inputs, constraints, and expected output.
+6. Run agents in parallel only when their questions are genuinely independent.
+7. Synthesize results in the parent session; never follow a subagent blindly.
+8. Resolve contradictions using repository evidence, tests, documentation, and
    direct inspection.
-8. Delegate implementation only after the approach is sufficiently clear.
-9. Validate the integrated result.
-10. Report what changed, proof of correctness, remaining risks, and actions still
+9. Delegate implementation only after the approach is sufficiently clear.
+10. Validate the integrated result.
+11. Report what changed, proof of correctness, remaining risks, and actions still
     requiring approval.
 
 ### High-stakes decisions
@@ -406,9 +407,8 @@ radius:
 - require explicit human approval for the mutating phase.
 
 The project baseline is Astra at medium effort. For a harder parent task, raise
-the Codex reasoning effort to `high` or `xhigh` when useful. Keep `max` and
-ChatGPT's `ultra` intelligence mode out of project TOML unless a future Codex
-configuration reference explicitly adds them.
+reasoning effort to `high`, `xhigh`, `max`, or `ultra` when the selected
+model and client support it. These are escalation choices, not baseline defaults.
 
 ### Server-operation rules
 
@@ -582,8 +582,8 @@ Verify that each custom agent contains:
 
 Confirm that the generated baseline stays within this workflow's chosen defaults:
 
-- no file uses `model_reasoning_effort = "max"`;
-- no file uses `model_reasoning_effort = "ultra"`;
+- baseline files use only `medium`, `high`, or `xhigh`; `max` / `ultra`
+  remain opt-in escalation choices;
 - no file uses `sandbox_mode = "danger-full-access"`;
 - no file uses `approval_policy = "never"`;
 - no global Codex file was changed.
