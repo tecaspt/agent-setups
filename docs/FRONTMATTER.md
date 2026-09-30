@@ -1,7 +1,8 @@
 # Agent file schema (reference)
 
-Verified against the official Claude Code sub-agents documentation for **v2.1.222**
-(`https://code.claude.com/docs/en/sub-agents`). Re-verify when your CLI version changes —
+The original schema pass was verified against Claude Code **v2.1.222**. Model aliases,
+permission modes, and tool restrictions were re-checked against the current Claude Code
+subagent documentation on **1 October 2026**. Re-verify when your CLI version changes —
 this surface has been moving.
 
 Agent files are Markdown with YAML frontmatter, placed in `.claude/agents/` (project) or
