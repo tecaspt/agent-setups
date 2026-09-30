@@ -42,7 +42,7 @@ color: green
 
 ## Model selection
 
-`model: opus` resolves to the newest Opus **your provider offers** — on the Anthropic API
+`model: opus` resolves to the recommended current Opus for **your provider** — on the Anthropic API
 that is Opus 5.5; `sonnet` resolves to Sonnet 5.5. Some providers can lag a generation.
 A full id such as `claude-opus-5-5` pins the generation explicitly. Opus 5.5 requires
 Claude Code 2.1.280+ and Sonnet 5.5 requires 2.1.284+.
