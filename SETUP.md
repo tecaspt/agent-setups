@@ -21,7 +21,7 @@ whatever follows as an argument.
 | Orchestrator choice | When it fits |
 |---|---|
 | **Fable 5** | Default. Fast planning/synthesis loop; what the pilot used. |
-| **Opus 5 (1M context)** | Long integration sessions where the orchestrator holds a lot of state. |
+| **Opus 5.5 (1M context)** | Long integration sessions where the orchestrator holds a lot of state. |
 
 Effort: `max` gives the deepest reasoning but is **session-only** — it does not persist to
 new sessions, so re-set it each time (or set `xhigh`, which does persist via settings).
