@@ -153,12 +153,11 @@ interrupt_message = true
   - `gpt-6-astra`
   - `gpt-6.1-sol`
   - `gpt-6-luna`
-- `model_reasoning_effort` is model- and client-dependent. Current Codex configuration
-  can advertise levels including `low`, `medium`, `high`, `xhigh`, `max`, and
-  `ultra` where the selected model/client supports them.
-- This workflow deliberately pins only `medium`, `high`, and `xhigh` as stable
-  project defaults. Treat `max` / `ultra` as explicit escalation choices rather than
-  baseline settings.
+- In current Codex `config.toml`, `model_reasoning_effort` accepts `minimal`,
+  `low`, `medium`, `high`, or `xhigh` (with model support varying by level).
+- The GPT-6 API also exposes `max` reasoning for supported models, but current Codex
+  project configuration does not list `max` as a valid `model_reasoning_effort` value.
+  Do not encode `max` or ChatGPT's `ultra` intelligence mode in these TOML files.
 - Do not set `sandbox_mode = "danger-full-access"`.
 - Do not set `approval_policy = "never"` for this workflow.
 - Do not enable project-local network access merely because the project is deployed to a server. Network access should remain an explicit approved escalation.
@@ -406,11 +405,10 @@ radius:
   before mutation;
 - require explicit human approval for the mutating phase.
 
-The project baseline is Astra at medium effort. For a single exceptionally hard
-parent task, the user may raise effort to high, xhigh, or max when the selected
-client exposes it. Ultra can be used when supported and when the task genuinely
-benefits from deeper or parallel agent work. These are escalation choices, not
-the project defaults.
+The project baseline is Astra at medium effort. For a harder parent task, raise
+the Codex reasoning effort to `high` or `xhigh` when useful. Keep `max` and
+ChatGPT's `ultra` intelligence mode out of project TOML unless a future Codex
+configuration reference explicitly adds them.
 
 ### Server-operation rules
 
