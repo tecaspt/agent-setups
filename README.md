@@ -77,10 +77,12 @@ Three distinct wins, worth separating because they are often conflated:
 | [`fast-worker`](agents/fast-worker.md) | `sonnet` | `medium` | Boilerplate, tests, formatting, well-specified edits; run many in parallel |
 | *Codex* (optional, external) | — | — | Second opinion on high-stakes calls, from a different engine |
 
-**Model aliases, not pinned ids.** `opus` / `sonnet` track the newest model in each family
-automatically, which is what you usually want. Caveat: an alias resolves to the newest
-model *your provider* offers — on some providers (e.g. Bedrock/Foundry) that can be a
-generation behind. Pin a full id (`claude-opus-5`) only if you need a specific generation.
+**Model aliases, not pinned ids.** `opus` / `sonnet` track the recommended current model
+for your provider, which is what you usually want. On the direct Anthropic API, current
+Claude Code resolves them to **Opus 5.5** and **Sonnet 5.5**. Other providers can lag
+behind, so check your provider mapping if you are not using Anthropic directly. Opus 5.5
+requires Claude Code 2.1.280+ and Sonnet 5.5 requires 2.1.284+. Pin a full id
+(`claude-opus-5-5`) only if you need that specific generation.
 
 **Why `medium` for fast-worker.** In the pilot, workers at `medium` produced 500–1,800 line
 modules and repeatedly self-corrected — one caught a real bug in the orchestrator's own
@@ -118,5 +120,8 @@ Early. Two agents, one completed pilot, principles extracted but not yet re-test
 second project. Highest-value next steps: a **verifier** archetype and real token
 measurement — see [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
-Schema verified against Claude Code **2.1.222** ([`docs/FRONTMATTER.md`](docs/FRONTMATTER.md)).
-Re-verify when your CLI version moves; this surface changes.
+Agent frontmatter schema originally verified against Claude Code **2.1.222**
+([`docs/FRONTMATTER.md`](docs/FRONTMATTER.md)); current Opus/Sonnet alias behavior was
+re-checked on **30 September 2026**. Use Claude Code 2.1.284+ if you want both aliases to
+resolve to Opus 5.5 / Sonnet 5.5 on the direct Anthropic API. Re-verify when your CLI
+version moves; this surface changes.
