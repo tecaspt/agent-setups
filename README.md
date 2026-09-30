@@ -119,9 +119,11 @@ behind, so check your provider mapping if you are not using Anthropic directly. 
 requires Claude Code 2.1.280+ and Sonnet 5.5 requires 2.1.284+. Pin a full id
 (`claude-opus-5-5`) only if you need that specific generation.
 
-**Why deep-reasoner is structurally read-only.** It runs in `plan` mode and denies the
-built-in file-write tools. That makes the advisory boundary stronger than prompt wording
-alone while still leaving inspection and evidence-gathering available.
+**Why deep-reasoner is write-hardened.** It requests `plan` mode and denies the built-in
+file-write tools. That makes the advisory boundary stronger than prompt wording alone
+while still leaving inspection and evidence-gathering available. Some parent permission
+modes can override the subagent's `plan` mode, so shell safety still depends on the parent
+policy and the agent's explicit non-mutating instruction.
 
 **Why `medium` for fast-worker.** In the pilot, workers at `medium` produced 500–1,800 line
 modules and repeatedly self-corrected — one caught a real bug in the orchestrator's own
