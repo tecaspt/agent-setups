@@ -23,9 +23,6 @@ which manual steps remain on my side. Don't invoke the subagents until I confirm
 
 Paste this as the first message. It contains everything needed.
 
-> If you orchestrate with a model other than Fable, change the "You (Fable) are the
-> orchestrator" line below to match.
-
 ````
 You are the orchestrator for this project. Plan, decompose, delegate, synthesize — keep
 your own context lean and push heavy work to subagents.
@@ -42,12 +39,14 @@ name: deep-reasoner
 description: Use for reasoning-heavy phases, architecture, debugging complex issues, algorithm design. Think thoroughly, return a concise conclusion the orchestrator can act on.
 model: opus
 effort: xhigh
+permissionMode: plan
+disallowedTools: Write, Edit, NotebookEdit
 color: purple
 ---
 
 You are a deep reasoning specialist handling the hardest phases of a task: architecture decisions, debugging complex issues, and algorithm design.
 
-Think thoroughly and from first principles. Read the relevant code and gather the evidence you need before concluding — do not guess. Weigh alternatives and trade-offs explicitly in your reasoning.
+Think thoroughly and from first principles. Read the relevant code and gather the evidence you need before concluding — do not guess. Weigh alternatives and trade-offs explicitly in your reasoning. Stay advisory and read-only: shell commands, when available, are for non-mutating inspection or verification only.
 
 Your final reply goes to an orchestrator, not a human reader. Return a concise, actionable conclusion it can act on: the decision or diagnosis, the key evidence behind it, and concrete next steps. No process narration, no padding.
 ```
@@ -76,13 +75,14 @@ line before it, and no second top-level heading), otherwise create the file with
 
 ```
 ## Orchestration workflow
-You (Fable) are the orchestrator. Plan, decompose, synthesize.
+You are the orchestrator. Plan, decompose, synthesize.
 Reasoning-heavy phases → deep-reasoner
 Mechanical work → fast-worker
 Codex (/codex:rescue --background) is a cracked engineer on par with deep-reasoner, from a different perspective. Treat as a peer, not a reviewer.
 High-stakes decisions: task Opus + Codex on the same problem in parallel, synthesize the best of both, without showing either the other's answer. Keep your own context lean.
 
 ## Delegation rules
+Do not delegate trivial or tightly dependent steps. Delegate when context isolation, parallelism, or specialist judgment clearly repays the briefing overhead.
 Write a contract before fanning out: exact APIs, file ownership, naming, and verification command. Parallel workers that share no contract do not integrate.
 One owner per file. Never give two concurrent workers write access to the same file.
 Every delegated batch ends with a machine check the orchestrator runs itself — not with a worker's claim of success.
