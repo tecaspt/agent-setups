@@ -37,7 +37,7 @@ color: green
 | `color` | no | Display colour: red, blue, green, yellow, purple, orange, pink, cyan. |
 | `mcpServers` | no | MCP servers by name or inline. |
 | `hooks` | no | Lifecycle hooks scoped to this subagent. |
-| `permissionMode` | no | How permission prompts are handled. **We deliberately leave this unset** so subagents inherit the session's normal prompting; see the official docs before changing it. |
+| `permissionMode` | no | How permission prompts are handled. `deep-reasoner` uses `plan` for read-only exploration; note that some parent modes can override a subagent's mode, so structural tool denies still matter. |
 | `initialPrompt` | no | Auto-submitted first turn when the agent runs as a main session (`--agent`). |
 
 ## Model selection
