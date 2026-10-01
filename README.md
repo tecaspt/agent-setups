@@ -145,14 +145,15 @@ you bootstrap carries an instruction to invoke a command that doesn't exist.
 
 | Agent | Model | Effort | Mode | Use for |
 |-------|-------|--------|------|---------|
-| *Orchestrator* (main session) | `gpt-6-astra` | `medium` | workspace-write | Planning, routing, synthesis, final decisions |
+| *Orchestrator* (main session) | `gpt-6.1-sol` | `medium` | workspace-write | Planning, routing, synthesis, final decisions |
 | `deep_reasoner` | `gpt-6.1-sol` | `xhigh` | read-only | Architecture, difficult debugging, algorithms, migrations |
 | `implementer` | `gpt-6.1-sol` | `high` | workspace-write | Production code, tests, scripts, CI, containers, repository config |
 | `fast_worker` | `gpt-6-luna` | `medium` | workspace-write | Bounded mechanical and high-volume work |
-| `ops_sentinel` | `gpt-6-astra` | `xhigh` | read-only | Production operations, security, recovery, high-blast-radius review |
+| `ops_sentinel` | `gpt-6.1-sol` | `xhigh` | read-only | Production operations, security, recovery, high-blast-radius review |
 
-`ops_sentinel` intentionally uses Astra rather than Sol: it should run relatively rarely,
-but when it does, it is reviewing the commands and decisions with the highest blast radius.
+The parent stays at `medium` because orchestration is frequent and should remain economical;
+the expensive reasoning budget is concentrated in `deep_reasoner` and `ops_sentinel`,
+where mistakes are harder to catch or carry more operational risk.
 
 ## Repo map
 
