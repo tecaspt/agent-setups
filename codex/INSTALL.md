@@ -122,7 +122,7 @@ Use the following as the workflow baseline:
 
 ```toml
 # Main project session: orchestration and final decision-making.
-model = "gpt-6-astra"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "medium"
 
 # Safe interactive defaults.
@@ -150,7 +150,6 @@ interrupt_message = true
 ## Important configuration facts
 
 - Use the explicit model IDs:
-  - `gpt-6-astra`
   - `gpt-6.1-sol`
   - `gpt-6-luna`
 - Current Codex configuration advertises reasoning levels including `low`, `medium`,
@@ -300,7 +299,7 @@ for escalation.
 name = "ops_sentinel"
 description = "Read-only principal SRE and defensive security reviewer for production servers, deployments, incidents, recovery, and high-blast-radius commands."
 
-model = "gpt-6-astra"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "xhigh"
 sandbox_mode = "read-only"
 
@@ -351,7 +350,7 @@ service names discovered during inspection where useful. Do not invent them.
 ```markdown
 ## Multi-agent orchestration workflow
 
-The main GPT-6 Astra session is the orchestrator and technical lead.
+The main GPT-6.1 Sol session is the orchestrator and technical lead.
 
 Its responsibilities are to understand the goal, preserve constraints, plan,
 delegate, synthesize, supervise execution, decide, and verify the final state.
@@ -406,7 +405,7 @@ radius:
   before mutation;
 - require explicit human approval for the mutating phase.
 
-The project baseline is Astra at medium effort. For a harder parent task, raise
+The project baseline is GPT-6.1 Sol at medium effort. For a harder parent task, raise
 reasoning effort to `high`, `xhigh`, `max`, or `ultra` when the selected
 model and client support it. These are escalation choices, not baseline defaults.
 
@@ -472,8 +471,8 @@ A server task is not complete until:
 
 ### Context and cost economy
 
-- Use Astra for orchestration, final judgment, and high-risk operational review.
-- Use GPT-6.1 Sol for difficult reasoning and normal implementation.
+- Use GPT-6.1 Sol at medium for orchestration and final synthesis.
+- Use GPT-6.1 Sol at high/xhigh for difficult reasoning, implementation, and high-risk operational review.
 - Use GPT-6 Luna only for bounded work whose result is easy to specify and verify.
 - Ask child agents for concise, decision-ready summaries.
 - Prefer file paths, symbols, exact commands, exit statuses, short log excerpts,
@@ -629,7 +628,7 @@ Suggested command:
 
 ```bash
 cd /path/to/project
-codex -m gpt-6-astra
+codex -m gpt-6.1-sol
 ```
 
 The project must be trusted for Codex to load project-scoped `.codex/`
