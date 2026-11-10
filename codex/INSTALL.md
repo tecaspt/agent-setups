@@ -2,7 +2,8 @@
 
 > **Scope:** this repository only
 > **Use case:** software development, debugging, deployment preparation, and cautious server administration
-> **Last verified:** 1 October 2026 against the official OpenAI Codex documentation
+> **Installer schema last verified:** 1 October 2026 against the official OpenAI Codex documentation
+> **Model routing reviewed:** 10 November 2026; see [MODEL-ROUTING.md](MODEL-ROUTING.md)
 >
 > **Distribution boundary:** this maintained installer is read from the
 > `agent-setups` source checkout while Codex runs in the destination project.
@@ -123,7 +124,7 @@ Use the following as the workflow baseline:
 ```toml
 # Main project session: orchestration and final decision-making.
 model = "gpt-6.1-sol"
-model_reasoning_effort = "medium"
+model_reasoning_effort = "low"
 
 # Safe interactive defaults.
 approval_policy = "on-request"
@@ -142,7 +143,7 @@ max_concurrent_threads_per_session = 4
 
 # Fallback only; the named agents below pin their own models.
 default_subagent_model = "gpt-6.1-sol"
-default_subagent_reasoning_effort = "medium"
+default_subagent_reasoning_effort = "low"
 
 interrupt_message = true
 ```
@@ -151,11 +152,15 @@ interrupt_message = true
 
 - Use the explicit model IDs:
   - `gpt-6.1-sol`
+  - `gpt-6.1-terra`
   - `gpt-6-luna`
 - Current Codex configuration advertises reasoning levels including `low`, `medium`,
   `high`, `xhigh`, `max`, and `ultra`; availability depends on the selected model
-  and client. This workflow keeps `medium`, `high`, and `xhigh` as its baseline
+  and client. This workflow keeps `low`, `medium`, `high`, and `xhigh` as its baseline
   defaults and treats `max` / `ultra` as explicit escalation choices.
+- Terra requires Codex CLI 0.159.0 or later. Before installation, check the client
+  version and model availability in the destination account. If Terra is unavailable,
+  report the blocker; do not silently substitute a different model.
 - Do not set `sandbox_mode = "danger-full-access"`.
 - Do not set `approval_policy = "never"` for this workflow.
 - Do not enable project-local network access merely because the project is deployed to a server. Network access should remain an explicit approved escalation.
@@ -173,7 +178,7 @@ name = "deep_reasoner"
 description = "Read-only senior engineer for architecture, difficult debugging, algorithms, migrations, execution planning, and technical trade-offs."
 
 model = "gpt-6.1-sol"
-model_reasoning_effort = "xhigh"
+model_reasoning_effort = "high"
 sandbox_mode = "read-only"
 
 developer_instructions = """
@@ -213,13 +218,19 @@ Keep raw logs and exploratory notes out of the parent context.
 name = "implementer"
 description = "Implementation owner for scoped production code, refactors, tests, scripts, CI, containers, and repository configuration after the approach is understood."
 
-model = "gpt-6.1-sol"
-model_reasoning_effort = "high"
+model = "gpt-6.1-terra"
+model_reasoning_effort = "medium"
 sandbox_mode = "workspace-write"
 
 developer_instructions = """
 Act as the implementation owner after the parent orchestrator has defined the
 scope and success criteria.
+
+Use Terra for bounded implementation with a clear approach and observable checks.
+If the task requires architectural or security decisions, exposes shared-state or
+data-integrity uncertainty, or repeats a failed fix without new evidence, stop
+editing and return the evidence to the parent for deep_reasoner analysis. Do not
+compensate by broadening the change or repeatedly retrying the same approach.
 
 Implement production-quality repository changes, including:
 - application code;
@@ -363,7 +374,12 @@ and repetitive work.
 - Architecture, complex debugging, algorithms, migrations, and difficult
   technical trade-offs → `deep_reasoner`.
 - Normal production coding, refactors, tests, scripts, CI, containers, and
-  repository configuration → `implementer`.
+  repository configuration with a clear approach and validation criteria →
+  `implementer` (GPT-6.1 Terra at medium).
+- Ambiguous implementation, shared-state or data-integrity uncertainty, security
+  decisions, or a repeated failed fix → return to `deep_reasoner` for diagnosis.
+  The parent may then take the harder implementation at Sol medium/high, or
+  explicitly select Sol for a bounded implementation handoff.
 - Boilerplate, repetitive edits, formatting, simple test scaffolding, extraction,
   log reduction, and explicitly specified validation → `fast_worker`.
 - Production servers, deployments, incidents, security, databases, storage,
@@ -405,8 +421,8 @@ radius:
   before mutation;
 - require explicit human approval for the mutating phase.
 
-The project baseline is GPT-6.1 Sol at medium effort. For a harder parent task, raise
-reasoning effort to `high`, `xhigh`, `max`, or `ultra` when the selected
+The project baseline is GPT-6.1 Sol at low effort. For a harder parent task, raise
+reasoning effort to `medium`, `high`, `xhigh`, `max`, or `ultra` when the selected
 model and client support it. These are escalation choices, not baseline defaults.
 
 ### Server-operation rules
@@ -471,8 +487,12 @@ A server task is not complete until:
 
 ### Context and cost economy
 
-- Use GPT-6.1 Sol at medium for orchestration and final synthesis.
-- Use GPT-6.1 Sol at high/xhigh for difficult reasoning, implementation, and high-risk operational review.
+- Use GPT-6.1 Sol at low for orchestration and final synthesis; raise to medium/high
+  when integration or conflicting evidence needs deeper judgment.
+- Use GPT-6.1 Sol at high for difficult reasoning and xhigh for high-risk operational review.
+- Use GPT-6.1 Terra at medium for scoped implementation after the approach is understood.
+- Keep the unnamed-agent fallback at GPT-6.1 Sol low; use named roles for specialist work.
+- Treat model overrides as explicit task choices; never silently replace an unavailable model.
 - Use GPT-6 Luna only for bounded work whose result is easy to specify and verify.
 - Ask child agents for concise, decision-ready summaries.
 - Prefer file paths, symbols, exact commands, exit statuses, short log excerpts,
@@ -577,11 +597,22 @@ Verify that each custom agent contains:
 - the intended `model_reasoning_effort`
 - the intended `sandbox_mode`
 
+Check exact values against this roster, rather than merely allowing any baseline effort:
+
+| Configuration | Model | Effort | Sandbox |
+|---|---|---|---|
+| Parent | `gpt-6.1-sol` | `low` | `workspace-write` |
+| Unnamed-agent fallback | `gpt-6.1-sol` | `low` | Inherits active parent permissions |
+| `deep_reasoner` | `gpt-6.1-sol` | `high` | `read-only` |
+| `implementer` | `gpt-6.1-terra` | `medium` | `workspace-write` |
+| `fast_worker` | `gpt-6-luna` | `medium` | `workspace-write` |
+| `ops_sentinel` | `gpt-6.1-sol` | `xhigh` | `read-only` |
+
 ## 4. Check workflow constraints
 
 Confirm that the generated baseline stays within this workflow's chosen defaults:
 
-- baseline files use only `medium`, `high`, or `xhigh`; `max` / `ultra`
+- baseline files use only `low`, `medium`, `high`, or `xhigh`; `max` / `ultra`
   remain opt-in escalation choices;
 - no file uses `sandbox_mode = "danger-full-access"`;
 - no file uses `approval_policy = "never"`;

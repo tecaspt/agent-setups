@@ -145,15 +145,22 @@ you bootstrap carries an instruction to invoke a command that doesn't exist.
 
 | Agent | Model | Effort | Mode | Use for |
 |-------|-------|--------|------|---------|
-| *Orchestrator* (main session) | `gpt-6.1-sol` | `medium` | workspace-write | Planning, routing, synthesis, final decisions |
-| `deep_reasoner` | `gpt-6.1-sol` | `xhigh` | read-only | Architecture, difficult debugging, algorithms, migrations |
-| `implementer` | `gpt-6.1-sol` | `high` | workspace-write | Production code, tests, scripts, CI, containers, repository config |
+| *Orchestrator* (main session) | `gpt-6.1-sol` | `low` | workspace-write | Planning, routing, synthesis, final decisions |
+| `deep_reasoner` | `gpt-6.1-sol` | `high` | read-only | Architecture, difficult debugging, algorithms, migrations |
+| `implementer` | `gpt-6.1-terra` | `medium` | workspace-write | Production code, tests, scripts, CI, containers, repository config |
 | `fast_worker` | `gpt-6-luna` | `medium` | workspace-write | Bounded mechanical and high-volume work |
 | `ops_sentinel` | `gpt-6.1-sol` | `xhigh` | read-only | Production operations, security, recovery, high-blast-radius review |
 
-The parent stays at `medium` because orchestration is frequent and should remain economical;
-the expensive reasoning budget is concentrated in `deep_reasoner` and `ops_sentinel`,
-where mistakes are harder to catch or carry more operational risk.
+The parent uses `low` for frequent routing and synthesis, with Sol at `high` for
+hard reasoning and `xhigh` for operational review. Terra at `medium` implements
+bounded changes once the approach and validation criteria are clear. If discovery
+reveals ambiguous behavior, shared invariants, security decisions, or repeated
+failed fixes, return to Sol for diagnosis before continuing implementation.
+
+These are economical starting points, not a measured optimum for this repo.
+See [`codex/MODEL-ROUTING.md`](codex/MODEL-ROUTING.md) for the evidence, escalation
+policy, and evaluation checklist. Terra requires **Codex CLI 0.159.0+**; verify
+model availability in the destination account before installation.
 
 ## Repo map
 
@@ -185,3 +192,7 @@ both aliases to resolve to Opus 5.5 / Sonnet 5.5 on the direct Anthropic API.
 The Codex installer was re-verified against the official OpenAI Codex documentation on
 **1 October 2026**. Re-verify either setup when its CLI or configuration surface
 changes.
+
+The OpenAI model roster and reasoning defaults were reviewed on **10 November 2026**.
+This was a model-routing update; no destination-project installation or live model
+evaluation was performed.
