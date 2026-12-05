@@ -20,3 +20,6 @@ Reconcile roadmap inventory with both implemented workflows; re-test on a second
 
 ## Continuity
 Each maintained repository should expose one clear human/AI handoff (existing README or guide if sufficient), current branch/verified SHA, build/test instructions, decisions, known gaps and next action. Update it with material changes or session transfer; separate actual evidence from estimates, never include credentials, archive obsolete checkpoints. Update the source README, installer/model-routing and roadmap as applicable after changes; record validation separately from deployment or adoption.
+
+## 5 December 2026 update
+Owner approved independent provider defaults and phase-boundary model downgrade guidance. Source templates and documentation were updated; no live CLI registration or destination installation was tested here. Next: verify current client support, installer merge and existing copies, then implement the optional cross-provider launcher and usage advisory integration per project-control INF-02. Do not reintroduce maximum effort or automatic cross-provider calls.

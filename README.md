@@ -107,8 +107,8 @@ Three distinct wins, worth separating because they are often conflated:
 
 | Agent | Model | Effort | Use for |
 |-------|-------|--------|---------|
-| *Orchestrator* (main session) | your choice — see [`SETUP.md`](SETUP.md) | `max` or `xhigh` | Planning, decomposition, integration, synthesis |
-| [`deep-reasoner`](agents/deep-reasoner.md) | `opus` | `xhigh` | Architecture, hard debugging, algorithm/design decisions; read-only advisory role |
+| *Orchestrator* (main session) | `opus` | `low` | Planning, decomposition, integration, synthesis |
+| [`deep-reasoner`](agents/deep-reasoner.md) | `opus` | `medium` | Architecture, hard debugging, algorithm/design decisions; read-only advisory role |
 | [`fast-worker`](agents/fast-worker.md) | `sonnet` | `medium` | Boilerplate, tests, formatting, well-specified edits; run many in parallel |
 | *Codex* (optional, external) | — | — | Second opinion on high-stakes calls, from a different engine |
 
@@ -134,25 +134,24 @@ trivial edits, `high` for tricky invariants.
 > **Effort heuristic:** match effort to *how expensive a mistake is to catch downstream*,
 > not to how large the task looks.
 
-**About the Codex line in the Claude template.**
-[`templates/CLAUDE.md`](templates/CLAUDE.md) tells the Claude orchestrator to treat Codex
-(`/codex:rescue --background`) as a peer for high-stakes decisions. That is a
-**separately-installed Claude plugin, not the Codex workflow in this repo and not a Claude
-Code built-in**. If you don't have it, delete those two lines — otherwise every project
-you bootstrap carries an instruction to invoke a command that doesn't exist.
+**Provider independence.** Native same-provider delegation is the default. Cross-provider second opinions require explicit owner authorization and a verified installed integration; no automatic use of another subscription.
+
+### Model selection and downgrade checkpoints
+Use the owner-selected provider independently. Default main orchestrator to Opus low (Claude) or Sol low (Codex); medium for difficult reasoning, architecture, reverse engineering and risky review. Sonnet/Terra low or medium for bounded implementation; Haiku/Luna for mechanical tasks when supported. High only when concrete failed approaches or unresolved evidence justify it; never max, ultra or default xhigh. Verify actual client support. Qwen and cross-provider delegation are optional; use another provider only with explicit owner authorization.
+At a meaningful phase boundary (diagnosis/design complete, bounded implementation or mechanical tests/docs remain), reassess whether the main session needs its current model/effort. If a downgrade is appropriate, give one concise recommendation: current model/effort (or unknown), suggested supported model/effort, why the remaining work is safe at that level, and the verified manual switch mechanism if required. Do not claim to switch the main session. Do not repeat unchanged advice or interrupt ongoing work for trivial boundaries. Choose native subagent models automatically within authorized scope; escalate only with evidence, then reassess. If current model or available choices cannot be determined, state that rather than guessing.
 
 ## OpenAI Codex roster
 
 | Agent | Model | Effort | Mode | Use for |
 |-------|-------|--------|------|---------|
 | *Orchestrator* (main session) | `gpt-6.1-sol` | `low` | workspace-write | Planning, routing, synthesis, final decisions |
-| `deep_reasoner` | `gpt-6.1-sol` | `high` | read-only | Architecture, difficult debugging, algorithms, migrations |
+| `deep_reasoner` | `gpt-6.1-sol` | `medium` | read-only | Architecture, difficult debugging, algorithms, migrations |
 | `implementer` | `gpt-6.1-terra` | `medium` | workspace-write | Production code, tests, scripts, CI, containers, repository config |
-| `fast_worker` | `gpt-6-luna` | `medium` | workspace-write | Bounded mechanical and high-volume work |
-| `ops_sentinel` | `gpt-6.1-sol` | `xhigh` | read-only | Production operations, security, recovery, high-blast-radius review |
+| `fast_worker` | `gpt-6-luna` | `low` | workspace-write | Bounded mechanical and high-volume work |
+| `ops_sentinel` | `gpt-6.1-sol` | `medium` | read-only | Production operations, security, recovery, high-blast-radius review |
 
-The parent uses `low` for frequent routing and synthesis, with Sol at `high` for
-hard reasoning and `xhigh` for operational review. Terra at `medium` implements
+The parent uses `low` for frequent routing and synthesis, with Sol at `medium` for
+hard reasoning and operational review. Terra at `medium` implements
 bounded changes once the approach and validation criteria are clear. If discovery
 reveals ambiguous behavior, shared invariants, security decisions, or repeated
 failed fixes, return to Sol for diagnosis before continuing implementation.

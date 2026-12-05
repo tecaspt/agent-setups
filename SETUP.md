@@ -20,11 +20,10 @@ whatever follows as an argument.
 
 | Orchestrator choice | When it fits |
 |---|---|
-| **Fable 5** | Default. Fast planning/synthesis loop; what the pilot used. |
-| **Opus 5.5 (1M context)** | Long integration sessions where the orchestrator holds a lot of state. |
+| **Opus** | Default, low effort; medium when complexity demands it. |
+| **Sonnet** | Optional downgrade after architecture and diagnosis are complete. |
 
-Effort: `max` gives the deepest reasoning but is **session-only** — it does not persist to
-new sessions, so re-set it each time (or set `xhigh`, which does persist via settings).
+Use low by default, medium for complex decisions, and high only for evidence-based escalation when supported. Never use max or ultra; xhigh is not a default.
 
 The subagents' models come from their own files and are **independent** of this choice —
 setting the orchestrator to Sonnet does not make `deep-reasoner` cheaper.
@@ -120,4 +119,4 @@ own verification before believing any of it — see [`docs/PLAYBOOK.md`](docs/PL
 | Subagent ignores instructions / drifts | Brief was under-specified. See [`prompts/delegation-brief.md`](prompts/delegation-brief.md). |
 | Parallel workers overwrite each other | No file-ownership rule in the briefs. One owner per file, always. |
 | Orchestrator context still fills up | You are reading subagent output in full. Demand terse reports and `path:line` references. |
-| Effort setting seems to reset | `max` is session-only by design. Use `xhigh` if you want it to stick. |
+| Effort setting seems to reset | Verify the selected model and low/medium effort in the active client; do not assume persistence. |
