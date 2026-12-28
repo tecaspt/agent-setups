@@ -3,7 +3,7 @@
 > **Scope:** this repository only
 > **Use case:** software development, debugging, deployment preparation, and cautious server administration
 > **Installer schema last verified:** 1 October 2026 against the official OpenAI Codex documentation
-> **Model routing reviewed:** 5 December 2026; see [MODEL-ROUTING.md](MODEL-ROUTING.md)
+> **Model routing reviewed:** 28 December 2026; see [MODEL-ROUTING.md](MODEL-ROUTING.md)
 >
 > **Distribution boundary:** this maintained installer is read from the
 > `agent-setups` source checkout while Codex runs in the destination project.
@@ -123,7 +123,7 @@ Use the following as the workflow baseline:
 
 ```toml
 # Main project session: orchestration and final decision-making.
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "low"
 
 # Safe interactive defaults.
@@ -142,7 +142,7 @@ enabled = true
 max_concurrent_threads_per_session = 4
 
 # Fallback only; the named agents below pin their own models.
-default_subagent_model = "gpt-6.1-sol"
+default_subagent_model = "gpt-6.2-sol"
 default_subagent_reasoning_effort = "low"
 
 interrupt_message = true
@@ -151,13 +151,14 @@ interrupt_message = true
 ## Important configuration facts
 
 - Use the explicit model IDs:
-  - `gpt-6.1-sol`
+  - `gpt-6.2-sol`
   - `gpt-6.1-terra`
   - `gpt-6-luna`
 - Verify supported model IDs and effort values in the installed client. Baseline uses only `low` and `medium`; `high` is exceptional when justified. Never use `max` or `ultra`, and do not default to `xhigh`.
-- Terra requires Codex CLI 0.159.0 or later. Before installation, check the client
-  version and model availability in the destination account. If Terra is unavailable,
-  report the blocker; do not silently substitute a different model.
+- GPT-6.2 Sol was added to the Codex CLI model catalog in 0.171.0. Before installation,
+  check that the client is up to date and all three model IDs are available in the
+  destination account. If any are unavailable, report the blocker; do not silently
+  substitute a different model.
 - Do not set `sandbox_mode = "danger-full-access"`.
 - Do not set `approval_policy = "never"` for this workflow.
 - Do not enable project-local network access merely because the project is deployed to a server. Network access should remain an explicit approved escalation.
@@ -174,7 +175,7 @@ Create `./.codex/agents/` if necessary.
 name = "deep_reasoner"
 description = "Read-only senior engineer for architecture, difficult debugging, algorithms, migrations, execution planning, and technical trade-offs."
 
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
 
@@ -307,7 +308,7 @@ for escalation.
 name = "ops_sentinel"
 description = "Read-only principal SRE and defensive security reviewer for production servers, deployments, incidents, recovery, and high-blast-radius commands."
 
-model = "gpt-6.1-sol"
+model = "gpt-6.2-sol"
 model_reasoning_effort = "medium"
 sandbox_mode = "read-only"
 
@@ -358,7 +359,7 @@ service names discovered during inspection where useful. Do not invent them.
 ```markdown
 ## Multi-agent orchestration workflow
 
-The main GPT-6.1 Sol session is the orchestrator and technical lead.
+The main GPT-6.2 Sol session is the orchestrator and technical lead.
 
 Its responsibilities are to understand the goal, preserve constraints, plan,
 delegate, synthesize, supervise execution, decide, and verify the final state.
@@ -418,7 +419,7 @@ radius:
   before mutation;
 - require explicit human approval for the mutating phase.
 
-The project baseline is GPT-6.1 Sol at low effort. Use medium for complex work; high only on justified escalation.
+The project baseline is GPT-6.2 Sol at low effort. Use medium for complex work; high only on justified escalation.
 
 ### Model selection and downgrade checkpoints
 Use the owner-selected provider independently. Default main orchestrator to Opus low (Claude) or Sol low (Codex); medium for difficult reasoning, architecture, reverse engineering and risky review. Sonnet/Terra low or medium for bounded implementation; Haiku/Luna for mechanical tasks when supported. High only when concrete failed approaches or unresolved evidence justify it; never max, ultra or default xhigh. Verify actual client support. Qwen and cross-provider delegation are optional; use another provider only with explicit owner authorization.
@@ -486,11 +487,11 @@ A server task is not complete until:
 
 ### Context and cost economy
 
-- Use GPT-6.1 Sol at low for orchestration and final synthesis; raise to medium
+- Use GPT-6.2 Sol at low for orchestration and final synthesis; raise to medium
   when integration or conflicting evidence needs deeper judgment.
-- Use GPT-6.1 Sol at medium for difficult reasoning and high-risk operational review.
+- Use GPT-6.2 Sol at medium for difficult reasoning and high-risk operational review.
 - Use GPT-6.1 Terra at medium for scoped implementation after the approach is understood.
-- Keep the unnamed-agent fallback at GPT-6.1 Sol low; use named roles for specialist work.
+- Keep the unnamed-agent fallback at GPT-6.2 Sol low; use named roles for specialist work.
 - Treat model overrides as explicit task choices; never silently replace an unavailable model.
 - Use GPT-6 Luna only for bounded work whose result is easy to specify and verify.
 - Ask child agents for concise, decision-ready summaries.
@@ -600,12 +601,12 @@ Check exact values against this roster, rather than merely allowing any baseline
 
 | Configuration | Model | Effort | Sandbox |
 |---|---|---|---|
-| Parent | `gpt-6.1-sol` | `low` | `workspace-write` |
-| Unnamed-agent fallback | `gpt-6.1-sol` | `low` | Inherits active parent permissions |
-| `deep_reasoner` | `gpt-6.1-sol` | `medium` | `read-only` |
+| Parent | `gpt-6.2-sol` | `low` | `workspace-write` |
+| Unnamed-agent fallback | `gpt-6.2-sol` | `low` | Inherits active parent permissions |
+| `deep_reasoner` | `gpt-6.2-sol` | `medium` | `read-only` |
 | `implementer` | `gpt-6.1-terra` | `medium` | `workspace-write` |
 | `fast_worker` | `gpt-6-luna` | `low` | `workspace-write` |
-| `ops_sentinel` | `gpt-6.1-sol` | `medium` | `read-only` |
+| `ops_sentinel` | `gpt-6.2-sol` | `medium` | `read-only` |
 
 ## 4. Check workflow constraints
 
@@ -657,7 +658,7 @@ Suggested command:
 
 ```bash
 cd /path/to/project
-codex -m gpt-6.1-sol
+codex -m gpt-6.2-sol
 ```
 
 The project must be trusted for Codex to load project-scoped `.codex/`

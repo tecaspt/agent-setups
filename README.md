@@ -144,11 +144,11 @@ At a meaningful phase boundary (diagnosis/design complete, bounded implementatio
 
 | Agent | Model | Effort | Mode | Use for |
 |-------|-------|--------|------|---------|
-| *Orchestrator* (main session) | `gpt-6.1-sol` | `low` | workspace-write | Planning, routing, synthesis, final decisions |
-| `deep_reasoner` | `gpt-6.1-sol` | `medium` | read-only | Architecture, difficult debugging, algorithms, migrations |
+| *Orchestrator* (main session) | `gpt-6.2-sol` | `low` | workspace-write | Planning, routing, synthesis, final decisions |
+| `deep_reasoner` | `gpt-6.2-sol` | `medium` | read-only | Architecture, difficult debugging, algorithms, migrations |
 | `implementer` | `gpt-6.1-terra` | `medium` | workspace-write | Production code, tests, scripts, CI, containers, repository config |
 | `fast_worker` | `gpt-6-luna` | `low` | workspace-write | Bounded mechanical and high-volume work |
-| `ops_sentinel` | `gpt-6.1-sol` | `medium` | read-only | Production operations, security, recovery, high-blast-radius review |
+| `ops_sentinel` | `gpt-6.2-sol` | `medium` | read-only | Production operations, security, recovery, high-blast-radius review |
 
 The parent uses `low` for frequent routing and synthesis, with Sol at `medium` for
 hard reasoning and operational review. Terra at `medium` implements
@@ -158,7 +158,7 @@ failed fixes, return to Sol for diagnosis before continuing implementation.
 
 These are economical starting points, not a measured optimum for this repo.
 See [`codex/MODEL-ROUTING.md`](codex/MODEL-ROUTING.md) for the evidence, escalation
-policy, and evaluation checklist. Terra requires **Codex CLI 0.159.0+**; verify
+policy, and evaluation checklist. GPT-6.2 Sol was added to the CLI model catalog in **0.171.0**; verify
 model availability in the destination account before installation.
 
 ## Repo map
@@ -192,6 +192,6 @@ The Codex installer was re-verified against the official OpenAI Codex documentat
 **1 October 2026**. Re-verify either setup when its CLI or configuration surface
 changes.
 
-The OpenAI model roster and reasoning defaults were reviewed on **10 November 2026**.
+The OpenAI model roster and reasoning defaults were reviewed on **28 December 2026**.
 This was a model-routing update; no destination-project installation or live model
 evaluation was performed.

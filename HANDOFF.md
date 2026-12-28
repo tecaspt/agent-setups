@@ -23,3 +23,6 @@ Each maintained repository should expose one clear human/AI handoff (existing RE
 
 ## 5 December 2026 update
 Owner approved independent provider defaults and phase-boundary model downgrade guidance. Source templates and documentation were updated; no live CLI registration or destination installation was tested here. Next: verify current client support, installer merge and existing copies, then implement the optional cross-provider launcher and usage advisory integration per project-control INF-02. Do not reintroduce maximum effort or automatic cross-provider calls.
+
+## 28 December 2026 update
+The owner approved upgrading the pinned Sol model from 6.1 to 6.2 across the Codex installer and documented routing. Terra, Luna and all effort/sandbox/approval defaults remain unchanged. The owner's cloud model catalog verified GPT-6.2 Sol availability; the new model catalog was added in Codex CLI 0.171.0. Destination project installations and live model evaluation have not been performed. Existing installed projects need a separate model-pin update and fresh session verification.
