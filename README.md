@@ -13,76 +13,60 @@ results from the pilot.
 
 ---
 
-## Install the Claude Code setup with one prompt
+## Quick start
 
-Paste this into a Claude Code session opened **in the project you want to set up**:
+Choose one or both providers. This is a project-local setup, not a hosted service.
+Review the templates before installing; never run instructions from an untrusted checkout.
 
-```
-Set up the orchestration agents from the tecaspt/agent-setups repo in this project.
+Get the public repository (no GitHub account or `gh` login required):
 
-1. Get the repo. If a local copy already exists, use it. Otherwise run:
-     gh repo clone tecaspt/agent-setups /tmp/agent-setups
-   The repo is PRIVATE — if gh is unauthenticated or the clone fails, STOP and tell me
-   rather than guessing at the file contents or fetching a public URL.
-
-2. Read its SETUP.md, then do Step 3 exactly:
-   - create .claude/agents/ in this project
-   - copy agents/deep-reasoner.md and agents/fast-worker.md into it, BYTE-FOR-BYTE
-     unchanged. Do not reword the prompts, do not "improve" them.
-
-3. Append templates/CLAUDE.md to this project's CLAUDE.md. It is a section with no title
-   line: if CLAUDE.md does not exist, create it with a "# CLAUDE.md" heading first. Do not
-   produce a second top-level heading, and make sure there is a newline before the appended
-   section.
-
-4. Verify and show me the result: diff each copied file against its source (must be
-   identical), and confirm each one's YAML frontmatter parses and contains name,
-   description, model and effort.
-
-5. Report what you created, then tell me exactly which manual steps remain for me:
-   setting my orchestrator model via /model, and starting a NEW session if .claude/agents/
-   did not exist before this (agent files hot-reload, but a newly created agents directory
-   is not watched until a restart).
-
-Do not invoke the subagents until I confirm they are registered.
+```bash
+git clone https://github.com/tecaspt/agent-setups.git
 ```
 
-Prefer to do it by hand, or want the fully self-contained version that needs no repo
-access? See [`SETUP.md`](SETUP.md) and [`prompts/00-kickoff.md`](prompts/00-kickoff.md).
+For reproducible installs, list [published releases](https://github.com/tecaspt/agent-setups/releases)
+and check out a specific available tag or commit before installing. Keep that checkout
+separate from the destination project.
 
-## Install the OpenAI Codex setup with one prompt
+### Claude Code
 
-Paste this into a Codex session opened **in the project you want to set up**:
+From a terminal, with Python 3.11+ available, preview and then install:
 
-```
-Set up the OpenAI Codex orchestration workflow from the tecaspt/agent-setups repo
-in this project.
-
-1. Get the source repo. If a local copy already exists, use it. Otherwise run:
-     gh repo clone tecaspt/agent-setups /tmp/agent-setups
-   The repo is PRIVATE — if gh is unauthenticated or the clone fails, STOP and tell me
-   rather than guessing at the file contents or fetching a public URL.
-
-2. Read /tmp/agent-setups/codex/INSTALL.md in full (or the equivalent path in the
-   existing local copy). Keep the current working directory as the destination project
-   root; the agent-setups source checkout is reference material, not the install target.
-
-3. Carry out that installer exactly. In particular:
-   - inspect and preserve existing AGENTS.md, AGENTS.override.md, and .codex/ settings;
-   - back up every existing target file under /tmp before changing it;
-   - merge rather than overwrite and flag unresolved instruction conflicts;
-   - do not modify application code, dependencies, services, infrastructure, secrets,
-     global Codex configuration, or the agent-setups source checkout;
-   - parse every generated TOML file and check all required and forbidden values.
-
-4. Provide the installer's complete required report, including the exact command for a
-   fresh trusted Codex session. Do not invoke the newly installed agents during bootstrap.
+```bash
+python3 /path/to/agent-setups/scripts/install_claude.py /path/to/project --dry-run
+python3 /path/to/agent-setups/scripts/install_claude.py /path/to/project
 ```
 
-The Codex installer creates or merges a project-root `AGENTS.md`, project-local
-`.codex/config.toml`, and four custom agents. It does not install anything under
-`~/.codex` or `/etc/codex`. See [`codex/INSTALL.md`](codex/INSTALL.md) for the full,
-auditable specification.
+Or paste this into Claude Code opened in the destination project:
+
+```
+Read SETUP.md from a reviewed local checkout of https://github.com/tecaspt/agent-setups.
+Run its Claude installer against this project's root, first with --dry-run.
+Preserve existing instructions and customized agents; stop on conflicts instead of
+overwriting. Confirm the result and explain the remaining manual registration checks.
+Do not invoke subagents until I confirm.
+```
+
+See [SETUP.md](SETUP.md) for safety, manual steps and registration, or
+[prompt variants](prompts/00-kickoff.md) if you cannot access the repository.
+
+### OpenAI Codex
+
+Open Codex at the destination project root and paste:
+
+```
+Read codex/INSTALL.md in full from a reviewed local checkout of
+https://github.com/tecaspt/agent-setups. Keep the current working directory as the
+destination project root. Carry out its project-local merge/install specification,
+back up existing target files, preserve stricter settings, stop on conflicts,
+and parse all generated TOML. Do not modify application code, the source checkout,
+global configuration, or credentials. Report the exact fresh-session command
+and do not invoke the installed agents during bootstrap.
+```
+
+The Codex installer creates or merges project-root `AGENTS.md`, project-local
+`.codex/config.toml`, and four custom agents. Read [the specification](codex/INSTALL.md)
+first, and verify your client exposes the pinned models and configuration keys.
 
 ## The thesis in one paragraph
 
@@ -100,7 +84,7 @@ Three distinct wins, worth separating because they are often conflated:
 | Win | Mechanism | Honest caveat |
 |-----|-----------|---------------|
 | **Context preservation** | Delegated work never enters the orchestrator's window | The main win. Enables long sessions without compaction. |
-| **Cost** | Bulk volume runs on Sonnet, not Opus | You still pay for subagent tokens — total spend can *rise*; cost per unit of work falls. |
+| **Cost** | Bulk volume runs on Sonnet, not Opus | You still pay for subagent tokens — total spend can *rise*; cost per unit of work may fall. |
 | **Wall-clock** | Independent work runs concurrently | Only if tasks are genuinely independent (needs a contract). |
 
 ## Claude Code roster
@@ -178,6 +162,12 @@ model availability in the destination account before installation.
 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Open questions and where to take this next |
 
 ## Status and verification
+
+Run local static validation with Python 3.11+ and PyYAML (`python3 scripts/validate.py`).
+The checks parse source configuration and exercise the Claude installer against temporary
+projects; they do not prove live agent registration, subscription savings or Codex installation.
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) before submitting changes.
+This repository is released under the [MIT license](LICENSE).
 
 The Claude Code setup is early: two agents, one completed pilot, principles extracted but
 not yet re-tested on a second project. Highest-value next steps are a **verifier** archetype

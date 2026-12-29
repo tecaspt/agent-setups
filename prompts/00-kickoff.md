@@ -10,13 +10,10 @@ All of them assume you have already run `/model` (see [`../SETUP.md`](../SETUP.m
 ## A — Repo is available locally (shortest)
 
 ````
-Read SETUP.md and agents/ in <path-to>/agent-setups and perform the setup it describes in
-this project: copy agents/deep-reasoner.md and agents/fast-worker.md into .claude/agents/
-byte-for-byte unchanged, and append templates/CLAUDE.md (a section, no title line) to this
-project's CLAUDE.md, creating it with a "# CLAUDE.md" heading first if it doesn't exist.
-
-Diff the copies against the sources to confirm they're identical, then tell me exactly
-which manual steps remain on my side. Don't invoke the subagents until I confirm they run.
+Read SETUP.md from <path-to>/agent-setups and run scripts/install_claude.py against
+this project root with --dry-run first. Preserve existing settings and stop on customized
+files or conflicting workflow sections. Report changes and remaining manual steps.
+Do not invoke subagents until I confirm.
 ````
 
 ## B — Self-contained (no repo access)
@@ -29,7 +26,10 @@ your own context lean and push heavy work to subagents.
 
 Set up the orchestration workflow now by creating exactly these three files (create parent
 directories as needed; do not modify anything else). Copy the contents EXACTLY — do not
-reword the prompts.
+reword the prompts. Before writing inspect ALL target files, stop on customized agent files,
+conflicting/duplicate workflow headings, symlinks or non-regular files. Skip byte-identical
+agents and an already-installed exact section. Back up any existing file before editing;
+never overwrite unrelated text. If uncertain, stop and ask.
 
 1) .claude/agents/deep-reasoner.md
 
@@ -69,7 +69,7 @@ Execute efficiently. Follow the existing conventions of the codebase, make exact
 Verify your work cheaply when possible (typecheck, run the affected tests), then report back in a few sentences: what changed, where, and the verification result.
 ```
 
-3) CLAUDE.md in the project root — APPEND this section if the file exists (with a blank
+3) CLAUDE.md in the project root — append the section only if absent and non-conflicting (with a blank
 line before it, and no second top-level heading), otherwise create the file with a
 "# CLAUDE.md" title followed by this section:
 
@@ -92,8 +92,7 @@ Every delegated batch ends with a machine check the orchestrator runs itself —
 Ask workers for terse reports and `path:line` references, never pasted file contents.
 ```
 
-(The Codex lines require a separately-installed plugin. If I don't have it, ask me whether
-to drop them rather than leaving an instruction to call a command that doesn't exist.)
+(Cross-provider delegation is optional and requires explicit owner authorization and verified client availability.)
 
 When the files are written, confirm each one, then remind me to (a) confirm my orchestrator
 model via /model and (b) verify the subagents by delegating a trivial task — noting that if
@@ -101,27 +100,16 @@ model via /model and (b) verify the subagents by delegating a trivial task — n
 register. Do not invoke the subagents until I confirm.
 ````
 
-## C — Pull from GitHub (private repo)
+## C — Pull from GitHub (public repository)
 
-`WebFetch` cannot read private URLs even when the session is signed in to GitHub, so use
-the authenticated CLI:
+Clone the public repository into a fresh source directory; no authentication is required.
+For a stable install, select an available release tag or exact commit from its release page.
 
 ````
-Run these to fetch the agent definitions (the repo is private; if gh is unauthenticated,
-STOP and tell me instead of substituting your own content):
-
-  mkdir -p .claude/agents
-  gh api repos/tecaspt/agent-setups/contents/agents/deep-reasoner.md \
-    -H "Accept: application/vnd.github.raw" > .claude/agents/deep-reasoner.md
-  gh api repos/tecaspt/agent-setups/contents/agents/fast-worker.md \
-    -H "Accept: application/vnd.github.raw" > .claude/agents/fast-worker.md
-  gh api repos/tecaspt/agent-setups/contents/templates/CLAUDE.md \
-    -H "Accept: application/vnd.github.raw" > /tmp/orchestration-section.md
-
-Confirm each file is non-empty and starts with "---" (the agent files) before continuing —
-a failed fetch can otherwise leave an error page on disk. Then append
-/tmp/orchestration-section.md to this project's CLAUDE.md as described in the repo's
-SETUP.md, and tell me what manual steps remain.
+Get https://github.com/tecaspt/agent-setups.git using git clone, without authentication.
+Review the source checkout, then follow SETUP.md and run scripts/install_claude.py
+against the destination project with --dry-run first. Stop if fetch or inspection fails.
+Do not write directly from a remote download into project configuration.
 ````
 
 ---

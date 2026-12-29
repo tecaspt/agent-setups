@@ -51,19 +51,26 @@ Three files. Copy them from this repo, or paste the install prompt from
    └─ fast-worker.md            # from agents/
 ```
 
-By hand:
+Use the provided installer (Python 3.11+), with an explicitly chosen project path:
 
 ```bash
-mkdir -p .claude/agents
-cp /path/to/agent-setups/agents/*.md .claude/agents/
-
-# templates/CLAUDE.md is a SECTION (no title line), so appending is safe.
-# Create the file with a title first only if it doesn't exist, and keep a blank line
-# between whatever was there and the appended section:
-[ -f CLAUDE.md ] || printf '# CLAUDE.md\n' > CLAUDE.md
-printf '\n' >> CLAUDE.md
-cat /path/to/agent-setups/templates/CLAUDE.md >> CLAUDE.md
+python3 /path/to/agent-setups/scripts/install_claude.py /path/to/project --dry-run
+python3 /path/to/agent-setups/scripts/install_claude.py /path/to/project
 ```
+
+The preflight checks all target files before writing. Identical agent files and an
+already-installed canonical section are unchanged. Customized agent files, conflicting
+or duplicate orchestration headings, symlinks and non-regular targets cause a stop.
+Review conflicts manually, preserving the project's existing instructions and stricter
+permissions. The installer saves any changed existing file to a uniquely named temporary
+backup directory and prints its path. Keep that backup until verification is complete.
+Run in a quiescent project (no other editors or agents changing these files).
+
+Manual equivalent: inspect all three targets first; stop on differing agent files or
+existing differing workflow sections. Back up existing files before any edits. Create
+only absent agent files byte-for-byte; if the exact workflow section is absent and no
+conflict exists, add it as a section under the existing CLAUDE.md without removing any
+content. Re-run the dry-run to check there are no pending changes.
 
 **Scope:** `.claude/agents/` = this project only. `~/.claude/agents/` = every project.
 On a name collision the project file wins (with nested projects, the definition closest to
